@@ -37,6 +37,14 @@ Pisahkan DB, media, dan key produksi dari demo. Jangan menyalin akun/enrollment 
 
 Docker runtime memakai user node. Image menyediakan `/app/media` dengan izin tulis; mount volume persisten yang UID-nya sesuai. Default filesystem container bersifat sementara. Node base dipin 24.19.0; catat image digest release. Build Windows tidak disalin ke host Linux karena dependency native berbeda.
 
+## Persiapan preview Vercel
+
+`vercel.json` memilih framework Nuxt dan menjalankan `npm run build -- --preset vercel`, sehingga build Vercel menghasilkan `.vercel/output` sementara build Node lokal tetap memakai preset yang ada. Runtime mengikuti Node24 pada `package.json`. Deployment otomatis dari Git dinonaktifkan; deployment manual tetap memerlukan otorisasi pemilik. `.vercelignore` mengecualikan environment lokal, data privat, tooling lokal, dan aset referensi dari upload CLI; `.vercel/` diabaikan Git.
+
+Konfigurasi build ini belum membuktikan deployment berhasil. Preview memerlukan PostgreSQL online terpisah, migration, seed demo privat, `NUXT_DATABASE_URL`, `NUXT_DATABASE_TLS=true`, encryption key baru, `NUXT_APP_MODE=demo`, dan `NUXT_SITE_URL` sesuai origin HTTPS deployment. Jangan mengunggah `.env`, akun/enrollment lokal, atau memakai database loopback. URI database tidak boleh memuat parameter `ssl*`; verifikasi TLS mengikuti konfigurasi aplikasi. Aktifkan Deployment Protection pada preview.
+
+CMS media saat ini memakai filesystem lokal persisten dan scanner executable. Keduanya belum diadaptasi untuk Vercel Functions; direktori sementara bukan pengganti storage persisten. Jangan menerima upload media atau menyatakan CMS media siap sebelum storage privat, scanner, dan pengujian lintas instance tersedia. Maintenance CLI setiap5 menit, backup, serta restore tetap memerlukan runner/provider terpisah yang sudah diverifikasi. Gate produksi di atas tetap berlaku; preview tidak mengaktifkan R2.
+
 ## Backup dan restore
 
 Backup produksi dibuat scheduler/provider yang disetujui dengan credential file privat atau secret manager. `pg_dump --format=custom --no-owner --no-acl` menghasilkan snapshot konsisten PostgreSQL; restore dengan `pg_restore --exit-on-error --no-owner --no-acl` ke database baru terisolasi. Gunakan PostgreSQL client versi18 untuk server18, credential file/service privat (izin0600 atau ACL Windows setara), jangan password di argumen/log. Dump database tidak mencakup roles/grants cluster; dokumentasikan bootstrap principal terpisah; sertakan schema/data, media checksum, encryption key, cutoff publikasi, dan prosedur restore. Offsite harus terenkripsi serta benar-benar diverifikasi; flag manual saja bukan bukti.

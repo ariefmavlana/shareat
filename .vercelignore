@@ -1,0 +1,14 @@
+.env
+.env.*
+.data/
+.local/
+.agents/
+.codex/
+.aws/
+referensi/
+test-results/
+playwright-report/
+coverage/
+*.log
+*.pem
+*.key
