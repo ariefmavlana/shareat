@@ -17,7 +17,10 @@ export default defineNuxtConfig({
     scannerCommand: '',
     public: { siteName: 'Shareat' },
   },
-  nitro: { preset: 'node-server' },
+  nitro: {
+    preset: 'node-server',
+    vercel: { functions: { runtime: 'nodejs24.x' } },
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'id' },
